@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+.form1{
+    border: 1px solid black;
+    padding: 20px;
+}
+
+
+
+</style>
+
+
+<body>
+    <form onsubmit="save(e)" class="form1">
+        <h2>Hệ Thống Quản lí công việc</h2>
+        <input type="hidden" name="id">
+        <div>
+            <span>Tên công việc</span>
+            <input type="text" name="tencongviec">
+        </div>
+        <br>
+        <div>
+            <span>Người thực hiện</span>
+            <input type="text" name="nguoithuchien">
+        </div>
+        <br>
+        <div>
+            <span>Dealine</span>
+            <input type="date" name="deadline">
+        </div>
+        <br>
+        <div>
+            <span>Trạng thái</span>
+            Chờ làm <input type="radio" name="trangthai" value="1">
+            Đang làm <input type="radio" name="trangthai" value="2">
+            Hoàn thành <input type="radio" name="trangthai" value="3">
+        </div>
+        <br>
+        <button> Thêm/Lưu </button>
+    </form>
+    <br>
+
+    <div>
+        <input type="text" id="se_input"> 
+        <button onclick="searchtask()">Search</button>
+    </div>
+    <br>
+
+    <table border="1px">
+        <thead>
+            <tr>
+                <th>Mã công việc</th>
+                <th>Tên công việc</th>
+                <th>Người thực hiện</th>
+                <th>Deadine</th>
+                <th>Trạng thái</th>
+                <th>Tools</th>
+                <th>
+                    <button onclick="sortjob()">
+                        Sắp xếp theo tên công việc
+                    </button>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+
+<script>
+let countid = 0
+let tasks = [
+        {
+        id:-1,
+        tencongviec:"quét nhà",
+        nguoithuchien:"abc",
+        deadine:"12/8/2027",
+        trangthai:"đang"
+        }
+    ]
+       
+console.log(tasks)
+if (localStorage.getItem("tasks")){
+    tasks = JSON.parse(localStorage.getItem("tasks"));
+}
+
+const tbodyEl = document.querySelector("tbody")
+const searchEl = document.querySelector("#se_input")
+let edittas = null;
+
+function renderui(arr){
+    let tbodyhtml ="";
+    for (let i = 0; i < arr.length; i++){
+        tbodyhtml += `
+            <tr>
+                <td>${arr[i].id}</td>
+                <td>${arr[i].tencongviec}</td>
+                <td>${arr[i].nguoithuchien}</td>
+                <td>${arr[i].deadline}</td>
+                <td>${arr[i].trangthai}</td>
+                <td>
+                    <button onclick="editbtn(${arr[i].id})">Edit</button>
+                    <button onclick="deletebtn(${arr[i].id})">Delete</button>
+                </td>
+                <td></td>
+            </tr>
+        `;
+    }
+    tbodyEl.innerHTML = tbodyhtml;
+    localStorage.setItem("tasks",JSON.stringify(tasks))
+
+    if(edittas){
+        let formedit = document.querySelector("form")
+        formEl.id.value = edittas.id
+        formEl.tencongviec.value = edittas.tencongviec
+        formEl.nguoithuchien.value = edittas.nguoithuchien
+        formEl.deadline.value = edittas.deadline
+        formEl.trangthai.value = edittas.trangthai;
+        // formedit.querySelectorAll("input")[0].value = edittas.id
+        // formedit.querySelectorAll("input")[1].value = edittas.tencongviec
+        // formedit.querySelectorAll("input")[2].value = edittas.nguoithuchien
+        // formedit.querySelectorAll("input")[3].value = edittas.deadline
+        // document.querySelector()
+        // formedit.tencongviec.value = edittask.tencongviec
+        // formedit.nguoithuchien.value = edittask.nguoithuchien
+        // formedit.deadline.value = edittask.deadline
+        // formedit.trangthai.value = edittask.trangthai
+    }
+    
+    }
+    
+
+
+function save(e){
+    e.preventDefault()
+    let formEl = e.target
+    let  id = edittas ? edittas.id : countid++
+    let tencongviec = formEl.tencongviec.value
+    let  nguoithuchien =formEl.nguoithuchien.value
+    let  deadine = formEl.deadine.value
+    let trangthai = formEl.trangthai.value
+    let newTas = {
+        id:id,
+        tencongviec:tencongviec,
+        nguoithuchien:nguoithuchien,
+        deadine:deadine,
+        trangthai:trangthai
+    }
+    
+    if (edittas){
+        for (let i = 0; i < tasks.length; i++){
+            if (tasks[i].id == edittas.id){
+                tasks[i] = newTas
+                break
+            }
+        }
+    edittas = null
+    formEl.reset()
+    } else {
+        tasks.push(newTas)
+    }
+    renderui(tasks)
+}
+
+function editbtn(taskid){
+    for (let i = 0; i < tasks.length; i++){
+        if (tasks[i].id == taskid){
+            edittas = tasks[i]
+        }
+        renderui(tasks)
+    }
+}
+
+function deletebtn(taskid){
+    for (let i = 0; i < tasks.length; i++){
+        if (tasks[i].id == taskid){
+            tasks.splice(i,1)
+            break
+        }
+        renderui(tasks)
+    }
+}
+
+function sortjob(){
+    let sorttask = tasks.sort((a,b) =>
+    a.tencongviec.localeCompare(b.tencongviec))
+    renderui(sorttask)
+}
+
+
+function searchtask(){
+    let textSe = searchEl.value
+    let kq = []
+    for (i = 0;i<tasks.length;i++){
+        if (tasks[i].tencongviec.includes(textSe)){
+                kq.push(tasks[i])
+        }
+    }
+    renderui(kq)
+}
+
+function validate(tencongviec,nguoithuchien,deadine,trangthai){
+    if (tencongviec.length != 6 || tencongviec.trim()){
+        alert("Hãy nhập tên công việc đúng cú pháp")
+        return false 
+    }
+     if (nguoithuchien.trim()){
+        alert("Người thực hiện không được để trống")
+        return false 
+    }
+}
+
+// if (tasks[i].tencongviec.includes(textSe) 
+//             || tasks[i].tencongviec.includes(textSe))
+</script>
+
+
+
+
+</body>
+</html>
